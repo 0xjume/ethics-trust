@@ -33,6 +33,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - name: Demo dry-run
+        run: pnpm demo -- --dry-run
       - name: Typecheck relayer
         run: pnpm --filter @keyless-trust/relayer exec tsc --noEmit
       - name: Build UI package

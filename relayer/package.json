@@ -24,7 +24,8 @@
     "generate-golden-distribute": "tsx src/generate-golden-distribute.ts",
     "request-distribute": "tsx src/request-distribute.ts",
     "relay-distribute": "tsx src/relay-distribute.ts",
-    "confirm-distribute": "tsx src/confirm-distribute.ts"
+    "confirm-distribute": "tsx src/confirm-distribute.ts",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "@meteora-ag/cp-amm-sdk": "1.5.1",
