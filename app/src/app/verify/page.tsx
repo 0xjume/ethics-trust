@@ -166,6 +166,27 @@ export default function VerifyPage() {
           The MPC signer set could collectively sign any payload. That is the Chain Signatures assumption. A watcher can delay a raise or skew credits among registered contributors. It cannot add a destination the contract did not pin. This page reads public RPC data. It does not hold a key.
         </p>
       </div>
+
+      <section id="agents" className="ethics-panel mt-8 rounded-2xl p-5">
+        <p className="text-[0.65rem] uppercase tracking-[0.18em] text-ethics-teal">Agents</p>
+        <h2 className="mt-2 font-display text-2xl text-ethics-silver">llms.txt and MCP</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ethics-fog">
+          Read-only. NEAR testnet and Solana devnet. The endpoint lists Trusts, derives a deposit address, and reads refund status. It does not hold a key and it does not sign.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm">
+          <li>
+            <a className="text-ethics-teal hover:text-ethics-jade" href="/llms.txt">
+              llms.txt
+            </a>
+          </li>
+          <li>
+            <a className="text-ethics-teal hover:text-ethics-jade" href="/llms-full.txt">
+              llms-full.txt
+            </a>
+          </li>
+          <li className="kt-mono text-ethics-silver">https://trust.ethics.ltd/api/mcp</li>
+        </ul>
+      </section>
     </section>
   );
 }

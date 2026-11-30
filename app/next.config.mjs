@@ -9,6 +9,7 @@ const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: path.join(appDir, ".."),
   transpilePackages: ["@keyless-trust/ui"],
+  serverExternalPackages: ["mcp-handler", "@modelcontextprotocol/server"],
 };
 
 export default nextConfig;
