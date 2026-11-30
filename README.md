@@ -374,13 +374,13 @@ Done: milestones 1 to 4 and the web app.
 - Milestone 3: DBC create-and-buy shape, with the relayer paying init and ATA rent.
 - Milestone 4: pro-rata distribution, then the in-contract quote as the share basis (the m10 wasm).
 - Web app: home, trust list, trust detail, create, contribute, actions, and Verify, using the Ethics Launch tokens in `packages/ui`. Hosted on Vercel at https://trust.ethics.ltd.
+- Agent access: `llms.txt` and a read-only MCP server. Live on the web app after merge. The server does not hold keys. See Agents.
 
 Next:
 
 - A hosted watcher. The process is `pnpm relayer` (`relayer/src/main.ts`). It polls testnet and devnet, reads deposit balances, and drives report, sweep, launch, distribute, refund, and pending release. `SOLANA_SUBMIT=1` sends. Unset is dry-run. Railway hosting is not wired up yet.
 - The 70/20/10 fee split (70% holders distributor, 20% Ethics holders distributor, 10% platform), with destinations fixed at `create_trust`.
 - Moving the web app to `@solana/kit`.
-- Agent access, not live yet: a Model Context Protocol (MCP) server with `list_trusts`, `get_trust`, `join_trust`, `request_refund`, and claim, plus `llms.txt`, so AI agents can join a Trust with their own NEAR and Solana keys. The server never holds keys. Neither the MCP server nor `llms.txt` is deployed.
 
 The relayer stays on `@solana/web3.js` 1.99.0 because Meteora DBC SDK 2.0.0 requires `^1.98`. The root `package.json` pins that version with a pnpm override. DBC builders use `@solana/web3.js` `Transaction` and `PublicKey`. They do not use `@solana/kit`.
 
