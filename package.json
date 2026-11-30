@@ -24,6 +24,7 @@
     "relay-distribute": "pnpm --filter @keyless-trust/relayer relay-distribute",
     "confirm-distribute": "pnpm --filter @keyless-trust/relayer confirm-distribute",
     "relayer": "pnpm --filter @keyless-trust/relayer start",
+    "demo": "pnpm --filter @keyless-trust/relayer demo",
     "dev:app": "pnpm --filter @keyless-trust/app dev"
   },
   "pnpm": {

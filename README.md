@@ -6,6 +6,10 @@ NEAR Hackathon 2026, track `memecoins` ("Memecoins With Mechanics"). NEAR testne
 
 **Demo post:** https://x.com/ethicslaunch/status/2120472863178461406 (@ethicslaunch). This is the public demo post for the submission. The hosted product demo is https://trust.ethics.ltd.
 
+## Judged snapshot
+
+The NEAR Hackathon development window ended 2026-11-14T23:59:00Z. The last commit on `main` at or before that time is [`de47154`](https://github.com/0xjume/ethics-trust/commit/de47154cb2730f128d8500622ed2b98885d6f89d) (2026-11-11T11:19:12Z, merge of pull request #10). No later commit landed before the deadline. The judged submission is the tag [`hackathon-submission`](https://github.com/0xjume/ethics-trust/tree/hackathon-submission). Commits after that tag are post-hackathon work.
+
 The production site is HTTPS on Vercel, on the custom domain above. It reads NEAR testnet and Solana devnet. Fallback: https://keyless-trust.vercel.app.
 
 ## Summary
@@ -226,13 +230,14 @@ CI (`.github/workflows/ci.yml`) runs:
 ```bash
 cargo test --workspace
 pnpm test
+pnpm demo -- --dry-run
 pnpm --filter @keyless-trust/relayer exec tsc --noEmit
 pnpm --filter @keyless-trust/ui build
 pnpm --filter @keyless-trust/app typecheck
 pnpm --filter @keyless-trust/app build
 ```
 
-`pnpm test` runs the relayer, `packages/ui`, and app tests. `cargo test -p keyless-trust` is included in `cargo test --workspace`.
+`pnpm test` runs the relayer, `packages/ui`, and app tests. `cargo test -p keyless-trust` is included in `cargo test --workspace`. `pnpm demo -- --dry-run` runs the local happy path and the attack table. It does not use keys or RPC. CI runs it in the node job.
 
 `cargo test -p keyless-trust --test sandbox -- --ignored` documents a later near-workspaces recipe. CI does not run it. near-workspaces is not a default CI dependency.
 
@@ -305,6 +310,7 @@ Root `package.json` scripts. Read-only or dry-run unless the gate in the last co
 | `pnpm confirm-distribute` | Watcher `confirm_transfer` | `EXECUTE_CONFIRM_DISTRIBUTE=1` |
 | `pnpm deploy-testnet` | Deploy the wasm to a testnet subaccount | `EXECUTE_DEPLOY=1` |
 | `pnpm relayer` | Long-running watcher and relayer. Polls, logs, and (when enabled) reports, sweeps, launches, distributes, and refunds | `SOLANA_SUBMIT=1` |
+| `pnpm demo` | Happy path and attack table. Default and `--dry-run` stay local. `--live` uses testnet and devnet | `--live` or `DEMO_LIVE=1` |
 
 `pnpm --filter @keyless-trust/relayer near-signed-transfer` is the day-1 SOL transfer. It refuses to run unless `EXECUTE_NEAR_SIGNED_TRANSFER=1`, and it submits only when `SOLANA_SUBMIT=1`.
 
@@ -322,7 +328,9 @@ The public demo post is https://x.com/ethicslaunch/status/2120472863178461406, f
 4. **Do** open the deploy transaction [DthW5Pdxa6gKYFfLSc9RQSvdff2u2iFXYLPv7zReZnoK](https://testnet.nearblocks.io/txns/DthW5Pdxa6gKYFfLSc9RQSvdff2u2iFXYLPv7zReZnoK) and the devnet launch [HM7k5veL6ivW6L1jZn3JZ6VTyoKNoWFEubm3cKMazxaceKqSSgucXFDvd7vEhd3sfKkLyHhKCVHLu7nZ2MKj7jw](https://explorer.solana.com/tx/HM7k5veL6ivW6L1jZn3JZ6VTyoKNoWFEubm3cKMazxaceKqSSgucXFDvd7vEhd3sfKkLyHhKCVHLu7nZ2MKj7jw?cluster=devnet). **See** the testnet deploy the Verify page links to, and the Meteora DBC create-and-buy signed for the m10 raise vault. The relayer paid the Solana fee.
 5. **Do** `pnpm derive-addresses`. **See** predecessor `example.testnet`, path `trust/1/raise`, key `ed25519:B4paagQ87U6kmpn3AoXYaZMQVsFCJbZtjh8tBoKDDXwj`. The same command prints `trust/1/fees`, `trust/1/mint`, and `trust/1/in/<pubkey>`.
 6. **Do** `cargo test --workspace` and `pnpm test`. **See** the contract tests reject an extra raise transfer, a redirected swap output, ExactOut, a partial refund, `register` after launch, and a `minimum_amount_out` other than the quote.
-7. **Do** `pnpm verify-dbc-sdk` and `pnpm dbc-tx-size`. **See** `sdkMatchesDevnet: true` for `@meteora-ag/dynamic-bonding-curve-sdk@2.0.0`, the DBC program executable on devnet, and legacy messages of 533 bytes (`createConfig2`) and 811 bytes (pool plus first buy). Both are under 1,232 bytes. Neither command sends a transaction.
+7. **Do** `pnpm demo -- --dry-run`. **See** a pass/fail table. Happy rows create an unfilled trust and refund it, fill a raise with 100 wallets at the 1% cap, then sweep, pay the 1.5% fee, launch against the pinned DBC config and quote, and distribute the floor shares. Attack rows come back `PASS` because the contract rule rejected them: sweep to an outside address, sweep above the 1% cap, a second hidden transfer, a versioned message, a fill fee above 1.5% or to an outside address, DBC create into another config or with another name or `minimum_amount_out`, a partial refund, a second refund, distribution to a non-contributor or for the wrong amount, and `report` / `sweep` / `launch` / `confirm` from an account that is not the watcher. The `Tx` column says `dry-run`. No key and no RPC.
+8. **Do** copy `.env.example` to `.env`, fill `NEAR_WATCHER_ACCOUNT_ID`, `NEAR_WATCHER_PRIVATE_KEY` (or `NEAR_WATCHER_KEY_PATH`), and `SOLANA_RELAYER_KEYPAIR`, then run `pnpm demo -- --live`. **See** the same dry-run table, then a live table whose `Tx` cells are [NEAR testnet](https://testnet.nearblocks.io) and [Solana devnet](https://explorer.solana.com/?cluster=devnet) links. The script refuses a mainnet RPC URL and a contract id that does not end in `.testnet`. It does not start if the watcher has under 0.5 testnet NEAR or the relayer key has too little devnet SOL. Optional `NEAR_STRANGER_ACCOUNT_ID` plus `NEAR_STRANGER_PRIVATE_KEY` also submits the non-watcher calls. Without that pair those live rows are `SKIP`; the dry-run rows still reject them. Disallowed messages are not submitted to Solana.
+9. **Do** `pnpm verify-dbc-sdk` and `pnpm dbc-tx-size`. **See** `sdkMatchesDevnet: true` for `@meteora-ag/dynamic-bonding-curve-sdk@2.0.0`, the DBC program executable on devnet, and legacy messages of 533 bytes (`createConfig2`) and 811 bytes (pool plus first buy). Both are under 1,232 bytes. Neither command sends a transaction.
 
 Local alternative for steps 1 to 3: `pnpm install --frozen-lockfile`, then `pnpm dev:app`, then the same pages at `http://localhost:3000`, `http://localhost:3000/trusts`, and `http://localhost:3000/verify`. The Quick start section has the build and test commands.
 
@@ -392,7 +400,7 @@ Ethics (https://ethics.ltd) is the existing product. This repository reuses patt
 
 Related project by the same lead: Sana Guard, https://github.com/0xjume/sana-guard. It is independent and shares no code.
 
-Code in this repository was written with AI assistance. The libraries below are public packages. All code and docs in this repository were written during the hackathon window, starting 3 Nov 2026. There is no pre-hackathon baseline.
+Code in this repository was written with AI assistance. The libraries below are public packages. The tree at tag `hackathon-submission` was written during the hackathon window, starting 3 Nov 2026. There is no pre-hackathon baseline. Commits after that tag are post-hackathon work.
 
 Libraries:
 
