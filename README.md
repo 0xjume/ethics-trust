@@ -417,6 +417,78 @@ Libraries:
 
 `@solana/kit` is not a dependency.
 
+## Agents
+
+The web app serves a factual `llms.txt` and a read-only Model Context Protocol (MCP) endpoint. Both are NEAR testnet and Solana devnet. The server refuses a mainnet contract id or RPC host. It does not hold keys, does not sign, and does not submit transactions. An agent registers and refunds with its own NEAR testnet account, and sends devnet SOL from its own Solana wallet.
+
+### llms.txt
+
+- https://trust.ethics.ltd/llms.txt
+- https://trust.ethics.ltd/llms-full.txt
+
+The same paths exist on any deployment of this app, including a Vercel preview. The text names contract `m10.keyless-trust-dev-54ef71.testnet`, the deposit path `trust/<id>/in/<pubkey>`, the view methods, and the Verify page.
+
+### MCP
+
+Canonical endpoint: `https://trust.ethics.ltd/api/mcp`
+
+The route is stateless Streamable HTTP (`mcp-handler` 2). It serves the current MCP revision and the 2025 Streamable HTTP clients. NEAR reads use `https://rpc.testnet.fastnear.com` unless `KEYLESS_TRUST_NEAR_RPC` is a host whose name contains `testnet`. Solana reads use a devnet host (`KEYLESS_TRUST_SOLANA_RPC` or `NEXT_PUBLIC_SOLANA_RPC_URL`). Identical reads are cached in the server process for 20 seconds, and at most 4 RPC calls run at once.
+
+| Tool | Returns |
+| --- | --- |
+| `list_trusts` | Trust rows from `list_trusts`. `limit` is 1 to 50. Raised SOL is watcher-credited lamports. |
+| `get_trust` | State, credited and target lamports, deadline, vaults, `params_hash`, timeline. |
+| `get_contribution_instructions` | Derived devnet deposit address for one Solana pubkey, the per-wallet cap, and the `register` arguments. It does not send SOL. |
+| `get_refund_or_claim_status` | `refundable`, `raise_refundable`, and `claimable`, plus the NEAR method the caller's own account would submit. No signature and no blockhash. |
+| `verify_trust` | Access keys, MPC signer and domain, derivation paths, the recorded deploy and launch transactions, and recent transactions when the public testnet index answers. |
+
+Cursor, remote MCP:
+
+```json
+{
+  "mcpServers": {
+    "keyless-trust": {
+      "url": "https://trust.ethics.ltd/api/mcp"
+    }
+  }
+}
+```
+
+Claude Code (`.mcp.json`) and Claude Desktop use the same URL. Claude Code sets the transport:
+
+```json
+{
+  "mcpServers": {
+    "keyless-trust": {
+      "type": "http",
+      "url": "https://trust.ethics.ltd/api/mcp"
+    }
+  }
+}
+```
+
+The same tools speak stdio. From this repository, with public testnet and devnet RPC and no keys:
+
+```bash
+pnpm --filter @keyless-trust/app mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "keyless-trust": {
+      "command": "pnpm",
+      "args": ["--filter", "@keyless-trust/app", "mcp"],
+      "cwd": "/path/to/ethics-trust"
+    }
+  }
+}
+```
+
+A stdio-only client can also proxy the hosted endpoint: `npx -y mcp-remote https://trust.ethics.ltd/api/mcp`.
+
+The Verify page links `llms.txt` and this endpoint.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

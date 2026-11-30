@@ -107,6 +107,16 @@ export function Shell({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a className="text-sm text-ethics-fog transition hover:text-ethics-silver" href="/llms.txt">
+                  llms.txt
+                </a>
+              </li>
+              <li>
+                <a className="text-sm text-ethics-fog transition hover:text-ethics-silver" href="/verify#agents">
+                  Agents
+                </a>
+              </li>
             </ul>
           </div>
           <div>
